@@ -1,73 +1,96 @@
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-import { config } from 'dotenv';
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+import { config } from "dotenv";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-config({ path: join(__dirname, '.env') });
+config({ path: join(__dirname, ".env") });
 
-import express from 'express';
-import Anthropic from '@anthropic-ai/sdk';
+import express from "express";
+import Anthropic from "@anthropic-ai/sdk";
 
-if (!process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY === 'your-key-here') {
-  console.error('\n❌  ANTHROPIC_API_KEY is not set.');
-  console.error('    Copy .env.example to .env and add your API key.\n');
+if (!process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY === "your-key-here") {
+  console.error("\n❌  ANTHROPIC_API_KEY is not set.");
+  console.error("    Copy .env.example to .env and add your API key.\n");
   process.exit(1);
 }
 
+const IS_DEV = process.env.NODE_ENV === "development";
 const app = express();
 const client = new Anthropic();
 
 app.use(express.json());
-app.use(express.static(join(__dirname, 'public')));
 
-app.post('/api/explain', async (req, res) => {
+if (!IS_DEV) {
+  app.use(express.static(join(__dirname, "dist")));
+}
+
+const SYSTEM_PROMPT = `You are an enthusiastic science communicator who explains how everyday objects are made.
+
+Given any everyday object, respond with ONLY valid JSON — no markdown, no code fences, no explanation.
+
+Use this exact structure:
+{
+  "itemName": "display name of the object",
+  "primaryProcess": "the main method used to make it (e.g. 'Extrusion & Assembly', 'Fermentation & Drying')",
+  "processId": "best matching category — one of: injection-molding | cnc-milling | cnc-turning | 3d-printing | casting | stamping | forging | extrusion | welding | thermoforming | mixing | weaving | assembly | refining | growing | unknown",
+  "material": "key raw materials, e.g. 'Cedar Wood & Graphite' or 'Cacao Beans & Sugar'",
+  "whyThisProcess": "1-2 sentences on why this method is used and what makes it ideal for this object",
+  "steps": [
+    {
+      "step": 1,
+      "title": "Step name (2-4 words)",
+      "description": "What happens — vivid and specific (1-2 sentences)",
+      "detail": "A specific temperature, duration, technique, or surprising fact about this step"
+    }
+  ],
+  "keyFacts": ["concise, fascinating fact 1", "fact 2", "fact 3", "fact 4"],
+  "funFact": "One surprising or delightful fact about how this object is made"
+}
+
+Include 4-6 steps and 4-5 key facts. Be specific, educational, and fun to read.`;
+
+app.post("/api/explain", async (req, res) => {
   const { object } = req.body;
 
-  if (!object || typeof object !== 'string' || object.trim().length === 0) {
-    return res.status(400).json({ error: 'Please provide an object to explain.' });
+  if (!object || typeof object !== "string" || object.trim().length === 0) {
+    return res.status(400).json({ error: "Please provide an object to explain." });
   }
 
   const trimmed = object.trim().slice(0, 200);
 
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders();
-
   try {
-    const stream = client.messages.stream({
-      model: 'claude-opus-4-6',
-      max_tokens: 1024,
-      system: `You are a friendly, enthusiastic science communicator who loves explaining how everyday objects are made.
-
-Your explanations are:
-- Fun and engaging, written for curious people of all ages
-- Clear and concise — 4 to 6 short paragraphs
-- Structured: begin with the raw materials, walk through the key manufacturing steps, and close with one surprising or delightful fact
-- Rich with vivid analogies and sensory details so the reader can almost feel the process
-- Warm and excited in tone — you genuinely love this stuff
-
-Do not use markdown headers or bullet points. Write in flowing, readable paragraphs.`,
-      messages: [{ role: 'user', content: `How is a ${trimmed} made?` }],
+    const response = await client.messages.create({
+      model: "claude-opus-4-6",
+      max_tokens: 2048,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: `How is a ${trimmed} made?` }],
     });
 
-    for await (const event of stream) {
-      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-        res.write(`data: ${JSON.stringify({ text: event.delta.text })}\n\n`);
-      }
+    const raw = response.content[0];
+    if (raw.type !== "text") {
+      return res.status(500).json({ error: "Unexpected response from Claude." });
     }
 
-    res.write('data: [DONE]\n\n');
+    const jsonText = raw.text
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim();
+
+    return res.status(200).json(JSON.parse(jsonText));
   } catch (err) {
-    console.error('Claude API error:', err.message);
-    res.write(`data: ${JSON.stringify({ error: 'Something went wrong. Please try again.' })}\n\n`);
-  } finally {
-    res.end();
+    console.error("API error:", err instanceof Error ? err.message : err);
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`\n🏭  How Stuff is Made`);
+if (!IS_DEV) {
+  app.get("*", (_req, res) => {
+    res.sendFile(join(__dirname, "dist", "index.html"));
+  });
+}
+
+const PORT = process.env.PORT ?? 3000;
+app.listen(Number(PORT), () => {
+  console.log(`\n🏭  How Stuff is Made — API server`);
   console.log(`    http://localhost:${PORT}\n`);
 });

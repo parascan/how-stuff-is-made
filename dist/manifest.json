@@ -1,0 +1,18 @@
+{
+  "name": "How Stuff is Made",
+  "short_name": "HowMade",
+  "description": "Discover how everyday objects are made, explained by AI",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f0f0f",
+  "background_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

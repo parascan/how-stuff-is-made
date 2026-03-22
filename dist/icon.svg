@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- background -->
+  <rect width="512" height="512" fill="#ff6b35" rx="100"/>
+
+  <!-- factory building -->
+  <rect x="56" y="220" width="400" height="230" fill="white" rx="8"/>
+
+  <!-- chimneys -->
+  <rect x="100" y="100" width="52" height="135" fill="white" rx="6"/>
+  <rect x="230" y="125" width="46" height="110" fill="white" rx="6"/>
+  <rect x="360" y="90" width="50" height="145" fill="white" rx="6"/>
+
+  <!-- smoke puffs -->
+  <circle cx="126" cy="80" r="22" fill="white" opacity="0.55"/>
+  <circle cx="148" cy="60" r="16" fill="white" opacity="0.35"/>
+  <circle cx="253" cy="105" r="18" fill="white" opacity="0.5"/>
+  <circle cx="270" cy="86" r="13" fill="white" opacity="0.3"/>
+  <circle cx="385" cy="68" r="20" fill="white" opacity="0.55"/>
+  <circle cx="406" cy="48" r="14" fill="white" opacity="0.35"/>
+
+  <!-- windows -->
+  <rect x="84" y="248" width="56" height="44" fill="#ff6b35" rx="4"/>
+  <rect x="228" y="248" width="56" height="44" fill="#ff6b35" rx="4"/>
+  <rect x="372" y="248" width="56" height="44" fill="#ff6b35" rx="4"/>
+
+  <!-- door -->
+  <rect x="214" y="340" width="84" height="110" fill="#ff6b35" rx="6"/>
+  <circle cx="286" cy="400" r="6" fill="white"/>
+</svg>
