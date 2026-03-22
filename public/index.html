@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#ff6b35"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="HowMade"/>
+  <meta name="description" content="Discover how everyday objects are made, explained by AI"/>
+
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="apple-touch-icon" href="/icon.svg"/>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="/style.css"/>
+
+  <title>How Stuff is Made</title>
+</head>
+<body>
+
+  <header>
+    <img src="/icon.svg" alt="" class="logo"/>
+    <div>
+      <h1>How Stuff is Made</h1>
+      <p>Powered by Claude AI</p>
+    </div>
+  </header>
+
+  <div class="search-section">
+    <label class="search-label" for="object-input">What do you want to learn about?</label>
+    <div class="input-row">
+      <input
+        id="object-input"
+        type="text"
+        placeholder="e.g. pencil, glass bottle…"
+        maxlength="200"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+      <button id="explain-btn">Explain</button>
+    </div>
+    <div class="examples" id="examples">
+      <span class="example-chip">pencil</span>
+      <span class="example-chip">chocolate</span>
+      <span class="example-chip">glass bottle</span>
+      <span class="example-chip">blue jeans</span>
+      <span class="example-chip">paper</span>
+      <span class="example-chip">sneakers</span>
+    </div>
+  </div>
+
+  <div class="result-section">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>Type any everyday object above<br>and discover how it's made.</p>
+    </div>
+
+    <div class="loading-dots" id="loading">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="error-message" id="error-message"></div>
+
+    <div class="result-card" id="result-card">
+      <div class="result-title" id="result-title"></div>
+      <div class="result-body" id="result-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
